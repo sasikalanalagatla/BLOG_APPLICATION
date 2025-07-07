@@ -1,10 +1,9 @@
 package com.sasikala.blog_application.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.data.annotation.CreatedBy;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,10 +17,9 @@ public class Tag {
     private Long tagId;
 
     @Column(nullable = false)
-    @NotBlank
     private String tagName;
 
-    @CreatedBy
+    @CreationTimestamp
     private LocalDateTime tagCreatedAt;
 
     @UpdateTimestamp

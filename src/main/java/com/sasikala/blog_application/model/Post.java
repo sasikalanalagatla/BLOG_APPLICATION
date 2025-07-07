@@ -1,8 +1,6 @@
 package com.sasikala.blog_application.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -19,16 +17,13 @@ public class Post {
     private Long postId;
 
     @Column(nullable = false, unique = true)
-    @NotBlank
     private String postTitle;
 
-    @Size(max = 250)
     @Column(nullable = false)
     private String postExcerpt;
 
     private String postContent;
 
-    @NotBlank
     private String author;
 
     private LocalDateTime postPublishedAt;
@@ -48,7 +43,7 @@ public class Post {
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "post_tags",
-            joinColumns = @JoinColumn(name = "user_id"),
+            joinColumns = @JoinColumn(name = "post_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
     private List<Tag> tags;
