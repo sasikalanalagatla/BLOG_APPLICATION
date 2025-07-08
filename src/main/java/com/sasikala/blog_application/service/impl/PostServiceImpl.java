@@ -4,6 +4,7 @@ import com.sasikala.blog_application.dao.PostRepository;
 import com.sasikala.blog_application.dao.TagRepository;
 import com.sasikala.blog_application.dto.PostDto;
 import com.sasikala.blog_application.exception.AlreadyExistException;
+import com.sasikala.blog_application.exception.NotFoundException;
 import com.sasikala.blog_application.mapper.PostMapper;
 import com.sasikala.blog_application.model.Post;
 import com.sasikala.blog_application.model.Tag;
@@ -46,4 +47,49 @@ public class PostServiceImpl implements PostService {
         Post post = PostMapper.toEntity(postDto, tags);
         postRepository.save(post);
     }
+
+    @Override
+    public List<PostDto> getAllPosts() {
+        List<PostDto> postDtoList = new ArrayList<>();
+        List<Post> postList = postRepository.findAll();
+
+        for (Post post : postList) {
+            PostDto dto = PostMapper.toDto(post);
+            postDtoList.add(dto);
+        }
+
+        return postDtoList;
+    }
+
+    @Override
+    public Optional<PostDto> getById(Long id) {
+        Optional<Post> optionalPost = postRepository.findById(id);
+
+        if (optionalPost.isPresent()) {
+            PostDto dto = PostMapper.toDto(optionalPost.get());
+            return Optional.of(dto);
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Post getPostById(Long id) {
+        return postRepository.findById(id).orElseThrow(() -> new NotFoundException("Post not found"));
+    }
+
+    @Override
+    public void updatePost(PostDto postDto) {
+        Post existingPost = postRepository.findById(postDto.getPostId())
+                .orElseThrow(() -> new NotFoundException("Post not found"));
+
+        List<String> tagNames = postDto.getTags();
+        List<Tag> tags = (tagNames != null) ? tagRepository.findByTagNameIn(tagNames) : new ArrayList<>();
+
+        Post updatedPost = PostMapper.toEntity(postDto, tags);
+        updatedPost.setPostCreatedAt(existingPost.getPostCreatedAt());
+        updatedPost.setComments(existingPost.getComments());
+        postRepository.save(updatedPost);
+    }
+
 }

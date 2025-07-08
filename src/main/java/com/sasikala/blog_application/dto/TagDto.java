@@ -5,6 +5,7 @@ import lombok.Data;
 
 @Data
 public class TagDto {
+    private Long tagId;
     @NotBlank
     private String tagName;
 }

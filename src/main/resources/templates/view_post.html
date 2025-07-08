@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Post: ' + ${post.postTitle}">Post</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fafafa;
+            color: #333;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        .meta {
+            color: #777;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+
+        .tags {
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .tags span {
+            background-color: #eee;
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            text-decoration: none;
+            color: #007BFF;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 th:text="${post.postTitle}">Post Title</h1>
+
+    <div class="meta">
+        <p><strong>Author:</strong> <span th:text="${post.author}">Author Name</span></p>
+        <p><strong>Excerpt:</strong> <span th:text="${post.postExcerpt}">Excerpt</span></p>
+    </div>
+
+    <div class="content">
+        <p><strong>Content:</strong></p>
+        <div th:utext="${post.postContent}"></div>
+    </div>
+
+    <div class="tags">
+        <strong>Tags:</strong>
+        <span th:each="tag : ${post.tags}" th:text="${tag}">Tag</span>
+    </div>
+
+    <a href="/posts/all" class="back-link">← Back to All Posts</a>
+    <a th:href="@{/posts/edit/{id}(id=${post.postId})}" class="back-link" style="margin-left: 20px;">Edit Post</a>
+</div>
+
+</body>
+</html>

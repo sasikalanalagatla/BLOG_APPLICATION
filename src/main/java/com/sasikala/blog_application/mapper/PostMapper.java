@@ -17,7 +17,7 @@ public class PostMapper {
         dto.setPostExcerpt(post.getPostExcerpt());
         dto.setPostContent(post.getPostContent());
         dto.setAuthor(post.getAuthor());
-        dto.setPostIsPublished(post.isPostIsPublished());
+        dto.setPublished(post.isPostIsPublished());
 
         if (post.getTags() != null) {
             List<String> tagNames = new ArrayList<>();
@@ -37,10 +37,10 @@ public class PostMapper {
         post.setPostExcerpt(dto.getPostExcerpt());
         post.setPostContent(dto.getPostContent());
         post.setAuthor(dto.getAuthor());
-        post.setPostIsPublished(dto.isPostIsPublished());
+        post.setPostIsPublished(dto.isPublished());
         post.setTags(tags);
 
-        if (dto.isPostIsPublished()) {
+        if (dto.isPublished()) {
             post.setPostPublishedAt(LocalDateTime.now());
         }
 
