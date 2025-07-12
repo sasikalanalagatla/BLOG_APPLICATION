@@ -2,7 +2,9 @@ package com.sasikala.blog_application.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -10,27 +12,39 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
 @Table(name = "posts")
 public class Post {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long postId;
+
     @Column(nullable = false, unique = true)
     private String postTitle;
+
     @Column(nullable = false)
     private String postExcerpt;
+
     private String postContent;
+
     private String author;
+
     private LocalDateTime postPublishedAt;
+
     @Column(nullable = false)
     private boolean postIsPublished;
+
     @CreationTimestamp
     private LocalDateTime postCreatedAt;
+
     @UpdateTimestamp
     private LocalDateTime postUpdatedAt;
+
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Comment> comments;
+
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "post_tags",

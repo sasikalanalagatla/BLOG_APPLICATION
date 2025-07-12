@@ -2,18 +2,18 @@ package com.sasikala.blog_application.service.impl;
 
 import com.sasikala.blog_application.dao.PostRepository;
 import com.sasikala.blog_application.dao.TagRepository;
-import com.sasikala.blog_application.dto.PostDto;
-import com.sasikala.blog_application.exception.AlreadyExistException;
 import com.sasikala.blog_application.exception.NotFoundException;
-import com.sasikala.blog_application.mapper.PostMapper;
 import com.sasikala.blog_application.model.Post;
 import com.sasikala.blog_application.model.Tag;
 import com.sasikala.blog_application.service.PostService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class PostServiceImpl implements PostService {
@@ -26,70 +26,136 @@ public class PostServiceImpl implements PostService {
         this.tagRepository = tagRepository;
     }
 
-    @Override
-    public void savePost(PostDto postDto) {
-        if (postRepository.existsByPostTitle(postDto.getPostTitle())) {
-            throw new AlreadyExistException("Post title already exists: " + postDto.getPostTitle());
-        }
-
+    private List<Tag> parseTags(String tagInput) {
         List<Tag> tags = new ArrayList<>();
-        List<String> tagNames = postDto.getTags();
-
-        if (tagNames != null) {
-            for (String tagName : tagNames) {
-                Optional<Tag> optionalTag = tagRepository.findByTagName(tagName);
-                if (optionalTag.isPresent()) {
-                    tags.add(optionalTag.get());
+        if (tagInput != null && !tagInput.trim().isEmpty()) {
+            String[] tagNames = tagInput.split(",");
+            for (String name : tagNames) {
+                String tagName = name.trim().toLowerCase();
+                if (!tagName.isEmpty()) {
+                    Tag tag = tagRepository.findByTagName(tagName)
+                            .orElseGet(() -> tagRepository.save(new Tag(tagName)));
+                    tags.add(tag);
                 }
             }
         }
+        return tags;
+    }
 
-        Post post = PostMapper.toEntity(postDto, tags);
+    public void savePostWithTags(Post post, String tagInput) {
+        List<Tag> tags = parseTags(tagInput);
+        post.setTags(tags);
+        post.setPostPublishedAt(LocalDateTime.now());
         postRepository.save(post);
     }
 
-    @Override
-    public List<PostDto> getAllPosts() {
-        List<PostDto> postDtoList = new ArrayList<>();
-        List<Post> postList = postRepository.findAll();
-
-        for (Post post : postList) {
-            PostDto dto = PostMapper.toDto(post);
-            postDtoList.add(dto);
-        }
-
-        return postDtoList;
-    }
-
-    @Override
-    public Optional<PostDto> getById(Long id) {
-        Optional<Post> optionalPost = postRepository.findById(id);
-
-        if (optionalPost.isPresent()) {
-            PostDto dto = PostMapper.toDto(optionalPost.get());
-            return Optional.of(dto);
-        } else {
-            return Optional.empty();
-        }
-    }
-
-    @Override
-    public Post getPostById(Long id) {
-        return postRepository.findById(id).orElseThrow(() -> new NotFoundException("Post not found"));
-    }
-
-    @Override
-    public void updatePost(PostDto postDto) {
-        Post existingPost = postRepository.findById(postDto.getPostId())
+    public void updatePostWithTags(Post post, String tagInput) {
+        Post existingPost = postRepository.findById(post.getPostId())
                 .orElseThrow(() -> new NotFoundException("Post not found"));
 
-        List<String> tagNames = postDto.getTags();
-        List<Tag> tags = (tagNames != null) ? tagRepository.findByTagNameIn(tagNames) : new ArrayList<>();
+        existingPost.setPostTitle(post.getPostTitle());
+        existingPost.setPostContent(post.getPostContent());
+        existingPost.setPostExcerpt(post.getPostExcerpt());
+        existingPost.setAuthor(post.getAuthor());
 
-        Post updatedPost = PostMapper.toEntity(postDto, tags);
-        updatedPost.setPostCreatedAt(existingPost.getPostCreatedAt());
-        updatedPost.setComments(existingPost.getComments());
-        postRepository.save(updatedPost);
+        if (post.isPostIsPublished() && !existingPost.isPostIsPublished()) {
+            existingPost.setPostIsPublished(true);
+            existingPost.setPostPublishedAt(LocalDateTime.now());
+        }
+
+        List<Tag> tags = parseTags(tagInput);
+        existingPost.setTags(tags);
+
+        postRepository.save(existingPost);
     }
 
+    @Override
+    public List<Post> getAllPosts() {
+        return postRepository.findAll();
+    }
+
+    public Post getPostById(Long id) {
+        return postRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Post not found"));
+    }
+
+    @Override
+    public void deletePost(Long id) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Post not found"));
+        postRepository.delete(post);
+    }
+
+    @Override
+    public List<Post> fullTextSearch(String query) {
+        List<Post> matchedPosts = new ArrayList<>();
+        String lowerCaseQuery = query.toLowerCase();
+
+        List<Post> allPosts = postRepository.findAll();
+
+        for (Post post : allPosts) {
+            boolean matches = false;
+
+            if (post.getPostTitle() != null && post.getPostTitle().toLowerCase().contains(lowerCaseQuery)) {
+                matches = true;
+            } else if (post.getPostContent() != null && post.getPostContent().toLowerCase().contains(lowerCaseQuery)) {
+                matches = true;
+            } else if (post.getAuthor() != null && post.getAuthor().toLowerCase().contains(lowerCaseQuery)) {
+                matches = true;
+            } else if (post.getTags() != null) {
+                for (Tag tag : post.getTags()) {
+                    if (tag.getTagName() != null && tag.getTagName().toLowerCase().contains(lowerCaseQuery)) {
+                        matches = true;
+                        break;
+                    }
+                }
+            }
+
+            if (matches) {
+                matchedPosts.add(post);
+            }
+        }
+
+        return matchedPosts;
+    }
+
+    @Override
+    public List<Post> getPagedPostsSortedByDate(int page, int size, String sortDirection) {
+        Sort sort = Sort.by("postPublishedAt");
+        sort = "asc".equalsIgnoreCase(sortDirection) ? sort.ascending() : sort.descending();
+        Page<Post> postPage = postRepository.findAll(PageRequest.of(page, size, sort));
+        return postPage.getContent();
+    }
+
+    @Override
+    public String getCommaSeparatedTagsForPost(Long postId) {
+        Post post = getPostById(postId);
+        StringBuilder tagString = new StringBuilder();
+
+        for (Tag tag : post.getTags()) {
+            if (tagString.length() > 0) {
+                tagString.append(",");
+            }
+            tagString.append(tag.getTagName());
+        }
+
+        return tagString.toString();
+    }
+
+    public List<Post> sortPostsManually(List<Post> posts, String sort) {
+        for (int i = 0; i < posts.size() - 1; i++) {
+            for (int j = i + 1; j < posts.size(); j++) {
+                LocalDateTime t1 = posts.get(i).getPostPublishedAt();
+                LocalDateTime t2 = posts.get(j).getPostPublishedAt();
+
+                boolean shouldSwap = "asc".equalsIgnoreCase(sort) ? t1.isAfter(t2) : t1.isBefore(t2);
+                if (shouldSwap) {
+                    Post temp = posts.get(i);
+                    posts.set(i, posts.get(j));
+                    posts.set(j, temp);
+                }
+            }
+        }
+        return posts;
+    }
 }

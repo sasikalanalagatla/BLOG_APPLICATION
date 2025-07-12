@@ -10,8 +10,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
-@Data
 @Entity
+@Data
 @Table(name = "comments")
 public class Comment {
     @Id

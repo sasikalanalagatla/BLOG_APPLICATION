@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Comment</title>
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #fafafa;
+        padding: 40px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        margin-bottom: 20px;
+    }
+
+    input[type="text"], input[type="email"], textarea {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 14px;
+        background-color: #007BFF;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 20px;
+        text-decoration: none;
+        color: #007BFF;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>Edit Comment</h2>
+  <form th:action="@{/comments.update(id=${comment.commentId})}" method="post" th:object="${comment}">
+    <input type="text" th:field="*{commenterName}" placeholder="Your Name" required />
+    <input type="email" th:field="*{commenterEmail}" placeholder="Your Email" required />
+    <textarea th:field="*{commentContent}" rows="4" placeholder="Your Comment" required></textarea>
+    <button type="submit">Update Comment</button>
+  </form>
+  <a th:href="@{/posts/{id}(id=${comment.post.postId})}" class="back-link">← Back to Post</a>
+</div>
+</body>
+</html>

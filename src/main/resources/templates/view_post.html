@@ -54,6 +54,68 @@
         .back-link:hover {
             text-decoration: underline;
         }
+
+        .comments-section {
+            margin-top: 40px;
+        }
+
+        .comment {
+            border-top: 1px solid #ddd;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        .comment p {
+            margin: 4px 0;
+            white-space: pre-line;
+        }
+
+        .comment-actions {
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        .comment-actions a,
+        .comment-actions button {
+            margin-right: 10px;
+            color: #007BFF;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            text-decoration: underline;
+        }
+
+        .comment-actions form {
+            display: inline;
+        }
+
+        .comment-form {
+            margin-top: 30px;
+        }
+
+        input[type="text"], input[type="email"], textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 8px 16px;
+            font-size: 14px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
     </style>
 </head>
 <body>
@@ -63,21 +125,53 @@
 
     <div class="meta">
         <p><strong>Author:</strong> <span th:text="${post.author}">Author Name</span></p>
-        <p><strong>Excerpt:</strong> <span th:text="${post.postExcerpt}">Excerpt</span></p>
+        <p><strong>Published At:</strong>
+            <span th:text="${#temporals.format(post.postPublishedAt, 'dd MMM yyyy HH:mm')}">Published Date</span>
+        </p>
     </div>
 
     <div class="content">
         <p><strong>Content:</strong></p>
-        <div th:utext="${post.postContent}"></div>
+        <div th:utext="${post.postContent}">Post content here...</div>
     </div>
 
-    <div class="tags">
+    <div class="tags" th:if="${post.tags != null}">
         <strong>Tags:</strong>
-        <span th:each="tag : ${post.tags}" th:text="${tag}">Tag</span>
+        <span th:each="tag : ${post.tags}" th:text="${tag.tagName}">Tag</span>
+    </div>
+
+    <!-- Comment Form -->
+    <div class="comment-form">
+        <h3>Leave a Comment</h3>
+        <form th:action="@{/posts/{id}/comment(id=${post.postId})}" th:object="${comment}" method="post">
+            <input type="text" th:field="*{commenterName}" placeholder="Your Name" required />
+            <input type="email" th:field="*{commenterEmail}" placeholder="Your Email" required />
+            <textarea th:field="*{commentContent}" rows="4" placeholder="Your Comment" required></textarea>
+            <button type="submit">Post Comment</button>
+        </form>
+    </div>
+
+    <!-- Comments -->
+    <div class="comments-section">
+        <h3 th:if="${#lists.size(comments) > 0}">Comments</h3>
+
+        <div th:each="c : ${comments}" class="comment">
+            <strong th:text="${c.commenterName}">Name</strong>
+            <span th:text="${#temporals.format(c.commentCreatedAt, 'dd MMM yyyy HH:mm')}">Date</span>
+            <p th:text="${c.commentContent}">Comment here...</p>
+
+            <div class="comment-actions">
+                <a th:href="@{/comments.edit(id=${c.commentId})}">Edit</a>
+                <form th:action="@{/comments.delete(id=${c.commentId})}" method="post">
+                    <button type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <p th:if="${#lists.isEmpty(comments)}">No comments yet.</p>
     </div>
 
     <a href="/posts/all" class="back-link">← Back to All Posts</a>
-    <a th:href="@{/posts/edit/{id}(id=${post.postId})}" class="back-link" style="margin-left: 20px;">Edit Post</a>
 </div>
 
 </body>

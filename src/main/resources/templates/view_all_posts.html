@@ -5,85 +5,164 @@
     <title>All Blog Posts</title>
     <style>
         body {
-            font-family: 'Arial', sans-serif;
+            font-family: Arial, sans-serif;
             background-color: #fff;
-            color: #000;
             margin: 0;
-            padding: 0;
+            padding: 40px;
+            color: #000;
         }
 
         .container {
-            max-width: 1000px;
-            margin: 40px auto;
-            padding: 0 20px;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
         h1 {
-            text-align: center;
-            font-size: 2.5rem;
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
             margin-bottom: 30px;
         }
 
+        .search-bar {
+            flex-grow: 1;
+        }
+
+        .search-bar input[type="text"] {
+            padding: 8px;
+            width: 180px;
+            border: 1px solid #ccc;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
         .post-card {
-            border-bottom: 1px solid #ccc;
-            padding: 20px 0;
+            border: 1px solid #ccc;
+            padding: 16px;
+            position: relative;
         }
 
         .post-title {
-            font-size: 1.8rem;
+            font-size: 18px;
             font-weight: bold;
-            color: #000;
-            text-decoration: none;
-        }
-
-        .post-title:hover {
-            text-decoration: underline;
+            margin-bottom: 6px;
         }
 
         .post-meta {
-            font-size: 0.9rem;
-            color: #555;
-            margin: 10px 0;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
         }
 
         .post-excerpt {
-            font-size: 1rem;
-            line-height: 1.6;
-            margin-top: 10px;
+            font-size: 14px;
+            line-height: 1.4;
         }
 
         .tags {
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
-        .tag {
+        .tags span {
+            background-color: #eee;
+            padding: 4px 8px;
+            margin-right: 4px;
+            border-radius: 4px;
+            font-size: 12px;
             display: inline-block;
-            background-color: #000;
-            color: #fff;
-            font-size: 0.8rem;
-            padding: 3px 8px;
-            margin-right: 5px;
-            border-radius: 3px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+
+        .pagination a {
+            text-decoration: none;
+            color: black;
+        }
+
+        .pagination a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
+
 <div class="container">
-    <h1>All Blog Posts</h1>
+    <h1>My Blog Application</h1>
 
-    <div th:each="post : ${posts}" class="post-card">
-        <a th:href="@{/posts/{id}(id=${post.postId})}" th:text="${post.postTitle}" class="post-title"></a>
+    <form th:action="@{/posts/search}" method="get">
+        <div class="top-bar">
+            <div class="search-bar">
+                <input type="text" name="query" placeholder="Search..." th:value="${query}" />
+            </div>
 
-        <div class="post-meta">
-            <span th:text="'By ' + ${post.author}"></span> |
-            <span th:text="${post.published ? 'Published' : 'Draft'}"></span></div>
+            <div class="filters">
+                <select name="filter">
+                    <option value="">Filter</option>
+                    <option value="published" th:selected="${filter == 'published'}">Published</option>
+                    <option value="draft" th:selected="${filter == 'draft'}">Draft</option>
+                </select>
 
-        <p class="post-excerpt" th:text="${post.postExcerpt}"></p>
+                <select name="sort">
+                    <option value="">Sort</option>
+                    <option value="desc" th:selected="${sort == 'desc'}">Newest First</option>
+                    <option value="asc" th:selected="${sort == 'asc'}">Oldest First</option>
+                </select>
 
-        <div class="tags">
-            <span th:each="tag : ${post.tags}" class="tag" th:text="${tag}"></span>
+                <button type="submit">Apply</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="grid">
+        <div th:each="post : ${posts}" class="post-card">
+            <div class="post-title">
+                <a th:href="@{/posts/{id}(id=${post.postId})}"
+                   th:text="${post.postTitle}"
+                   style="text-decoration: none; color: black;"></a>
+            </div>
+            <div class="post-meta">
+                <span th:text="${post.author}"></span>,
+                <span th:text="${#temporals.format(post.postPublishedAt, 'dd/MM/yyyy')}"></span>
+            </div>
+            <div class="post-excerpt" th:text="${post.postExcerpt}"></div>
+            <div class="tags" th:if="${post.tags != null}">
+                <span th:each="tag : ${post.tags}" th:text="${tag.tagName}">Tag</span>
+            </div>
         </div>
     </div>
+
+    <div class="pagination" th:if="${totalPages > 1}">
+        <a th:if="${currentPage > 0}" th:href="@{/posts/all(page=${currentPage - 1}, sort=${sort}, query=${query})}">&lt; Previous</a>
+        <a th:if="${currentPage + 1 < totalPages}" th:href="@{/posts/all(page=${currentPage + 1}, sort=${sort}, query=${query})}">Next &gt;</a>
+    </div>
+
 </div>
+
 </body>
 </html>

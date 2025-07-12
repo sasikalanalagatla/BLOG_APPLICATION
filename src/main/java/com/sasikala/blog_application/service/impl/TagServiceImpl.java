@@ -1,10 +1,11 @@
 package com.sasikala.blog_application.service.impl;
 
 import com.sasikala.blog_application.dao.TagRepository;
-import com.sasikala.blog_application.exception.AlreadyExistException;
 import com.sasikala.blog_application.model.Tag;
 import com.sasikala.blog_application.service.TagService;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class TagServiceImpl implements TagService {
@@ -16,15 +17,7 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
-    public String createTag(String tagName) {
-        if (tagRepository.existsByTagName(tagName)) {
-            throw new AlreadyExistException("Tag Already exist");
-        }
-
-        Tag tag = new Tag();
-        tag.setTagName(tagName);
-        tagRepository.save(tag);
-
-        return "Tag created successfully";
+    public List<Tag> getAllTags() {
+        return tagRepository.findAll();
     }
 }
