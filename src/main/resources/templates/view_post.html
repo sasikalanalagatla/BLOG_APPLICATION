@@ -140,7 +140,6 @@
         <span th:each="tag : ${post.tags}" th:text="${tag.tagName}">Tag</span>
     </div>
 
-    <!-- Comment Form -->
     <div class="comment-form">
         <h3>Leave a Comment</h3>
         <form th:action="@{/posts/{id}/comment(id=${post.postId})}" th:object="${comment}" method="post">
@@ -151,7 +150,6 @@
         </form>
     </div>
 
-    <!-- Comments -->
     <div class="comments-section">
         <h3 th:if="${#lists.size(comments) > 0}">Comments</h3>
 

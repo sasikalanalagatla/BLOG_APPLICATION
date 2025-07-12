@@ -10,6 +10,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
+@RequestMapping("/comments")
 public class CommentController {
 
     private final CommentService commentService;
@@ -20,14 +21,14 @@ public class CommentController {
         this.postService = postService;
     }
 
-    @GetMapping("/comments.edit")
+    @GetMapping("/edit")
     public String editCommentForm(@RequestParam("id") Long commentId, Model model) {
         Comment comment = commentService.findById(commentId);
         model.addAttribute("comment", comment);
         return "edit_comment";
     }
 
-    @PostMapping("/comments.update")
+    @PostMapping("/update")
     public String updateComment(@RequestParam("id") Long commentId,
                                 @Valid @ModelAttribute("comment") Comment comment,
                                 BindingResult result,
@@ -47,8 +48,7 @@ public class CommentController {
         return "redirect:/posts/" + existingComment.getPost().getPostId();
     }
 
-    // POST delete comment
-    @PostMapping("/comments.delete")
+    @PostMapping("/delete")
     public String deleteComment(@RequestParam("id") Long commentId) {
         Comment comment = commentService.findById(commentId);
         Long postId = comment.getPost().getPostId();

@@ -1,25 +1,23 @@
 package com.sasikala.blog_application.service;
 
 import com.sasikala.blog_application.model.Post;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface PostService {
     void savePostWithTags(Post post, String tagInput);
-
-    List<Post> getAllPosts();
-
-    Post getPostById(Long postId);
 
     void updatePostWithTags(Post post, String tagInput);
 
     void deletePost(Long id);
 
-    List<Post> fullTextSearch(String query);
+    Post getPostById(Long postId);
 
-    List<Post> getPagedPostsSortedByDate(int page, int size, String sortDirection);
+    Page<Post> getAllPosts(Pageable pageable);
+
+    Page<Post> searchPosts(String query, Pageable pageable);
 
     String getCommaSeparatedTagsForPost(Long postId);
 
-    List<Post> sortPostsManually(List<Post> allMatchedPosts, String sort);
+    Page<Post> getPostsByPublishedStatus(boolean isPublished, Pageable pageable);
 }

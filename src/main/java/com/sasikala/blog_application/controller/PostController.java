@@ -5,6 +5,10 @@ import com.sasikala.blog_application.model.Post;
 import com.sasikala.blog_application.service.CommentService;
 import com.sasikala.blog_application.service.PostService;
 import com.sasikala.blog_application.service.TagService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -31,14 +35,32 @@ public class PostController {
     public String showAllPosts(@RequestParam(defaultValue = "0") int page,
                                @RequestParam(defaultValue = "10") int size,
                                @RequestParam(defaultValue = "desc") String sort,
+                               @RequestParam(required = false) String filter,
+                               @RequestParam(required = false) String query,
                                Model model) {
-        List<Post> posts = postService.getPagedPostsSortedByDate(page, size, sort);
-        int totalPages = (int) Math.ceil((double) postService.getAllPosts().size() / size);
 
-        model.addAttribute("posts", posts);
+        Sort.Direction direction = sort.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, "postPublishedAt"));
+
+        Page<Post> postPage;
+
+        if ("published".equalsIgnoreCase(filter)) {
+            postPage = postService.getPostsByPublishedStatus(true, pageable);
+        } else if ("draft".equalsIgnoreCase(filter)) {
+            postPage = postService.getPostsByPublishedStatus(false, pageable);
+        } else if (query != null && !query.trim().isEmpty()) {
+            postPage = postService.searchPosts(query, pageable);
+        } else {
+            postPage = postService.getAllPosts(pageable);
+        }
+
+        model.addAttribute("posts", postPage.getContent());
         model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalPages", postPage.getTotalPages());
         model.addAttribute("sort", sort);
+        model.addAttribute("filter", filter);
+        model.addAttribute("query", query);
+
         return "view_all_posts";
     }
 
@@ -84,7 +106,8 @@ public class PostController {
     }
 
     @PostMapping("/{id}/comment")
-    public String addComment(@PathVariable Long id, @ModelAttribute("comment") Comment comment) {
+    public String addComment(@PathVariable Long id,
+                             @ModelAttribute("comment") Comment comment) {
         Post post = postService.getPostById(id);
         comment.setPost(post);
         commentService.saveComment(comment);
@@ -103,21 +126,15 @@ public class PostController {
                               @RequestParam(defaultValue = "10") int size,
                               @RequestParam(defaultValue = "desc") String sort,
                               Model model) {
-        List<Post> allMatchedPosts = postService.fullTextSearch(query);
-        List<Post> sortedPosts = postService.sortPostsManually(allMatchedPosts, sort);
+        Sort.Direction direction = sort.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, "postCreatedAt"));
+        Page<Post> postPage = postService.searchPosts(query, pageable);
 
-        int start = page * size;
-        int end = Math.min(start + size, sortedPosts.size());
-        List<Post> pagedPosts = sortedPosts.subList(start, end);
-
-        int totalPages = (int) Math.ceil((double) sortedPosts.size() / size);
-
-        model.addAttribute("posts", pagedPosts);
+        model.addAttribute("posts", postPage.getContent());
         model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalPages", postPage.getTotalPages());
         model.addAttribute("sort", sort);
         model.addAttribute("query", query);
-
         return "view_all_posts";
     }
 }

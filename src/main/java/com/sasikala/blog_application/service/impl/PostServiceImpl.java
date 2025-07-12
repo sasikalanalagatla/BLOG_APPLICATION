@@ -7,8 +7,7 @@ import com.sasikala.blog_application.model.Post;
 import com.sasikala.blog_application.model.Tag;
 import com.sasikala.blog_application.service.PostService;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -42,13 +41,14 @@ public class PostServiceImpl implements PostService {
         return tags;
     }
 
+    @Override
     public void savePostWithTags(Post post, String tagInput) {
-        List<Tag> tags = parseTags(tagInput);
-        post.setTags(tags);
+        post.setTags(parseTags(tagInput));
         post.setPostPublishedAt(LocalDateTime.now());
         postRepository.save(post);
     }
 
+    @Override
     public void updatePostWithTags(Post post, String tagInput) {
         Post existingPost = postRepository.findById(post.getPostId())
                 .orElseThrow(() -> new NotFoundException("Post not found"));
@@ -63,20 +63,8 @@ public class PostServiceImpl implements PostService {
             existingPost.setPostPublishedAt(LocalDateTime.now());
         }
 
-        List<Tag> tags = parseTags(tagInput);
-        existingPost.setTags(tags);
-
+        existingPost.setTags(parseTags(tagInput));
         postRepository.save(existingPost);
-    }
-
-    @Override
-    public List<Post> getAllPosts() {
-        return postRepository.findAll();
-    }
-
-    public Post getPostById(Long id) {
-        return postRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Post not found"));
     }
 
     @Override
@@ -87,75 +75,29 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public List<Post> fullTextSearch(String query) {
-        List<Post> matchedPosts = new ArrayList<>();
-        String lowerCaseQuery = query.toLowerCase();
-
-        List<Post> allPosts = postRepository.findAll();
-
-        for (Post post : allPosts) {
-            boolean matches = false;
-
-            if (post.getPostTitle() != null && post.getPostTitle().toLowerCase().contains(lowerCaseQuery)) {
-                matches = true;
-            } else if (post.getPostContent() != null && post.getPostContent().toLowerCase().contains(lowerCaseQuery)) {
-                matches = true;
-            } else if (post.getAuthor() != null && post.getAuthor().toLowerCase().contains(lowerCaseQuery)) {
-                matches = true;
-            } else if (post.getTags() != null) {
-                for (Tag tag : post.getTags()) {
-                    if (tag.getTagName() != null && tag.getTagName().toLowerCase().contains(lowerCaseQuery)) {
-                        matches = true;
-                        break;
-                    }
-                }
-            }
-
-            if (matches) {
-                matchedPosts.add(post);
-            }
-        }
-
-        return matchedPosts;
+    public Post getPostById(Long id) {
+        return postRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Post not found"));
     }
 
     @Override
-    public List<Post> getPagedPostsSortedByDate(int page, int size, String sortDirection) {
-        Sort sort = Sort.by("postPublishedAt");
-        sort = "asc".equalsIgnoreCase(sortDirection) ? sort.ascending() : sort.descending();
-        Page<Post> postPage = postRepository.findAll(PageRequest.of(page, size, sort));
-        return postPage.getContent();
+    public Page<Post> getAllPosts(Pageable pageable) {
+        return postRepository.findAll(pageable);
+    }
+
+    @Override
+    public Page<Post> searchPosts(String query, Pageable pageable) {
+        return postRepository.searchWithPagination(query, pageable);
     }
 
     @Override
     public String getCommaSeparatedTagsForPost(Long postId) {
         Post post = getPostById(postId);
-        StringBuilder tagString = new StringBuilder();
-
-        for (Tag tag : post.getTags()) {
-            if (tagString.length() > 0) {
-                tagString.append(",");
-            }
-            tagString.append(tag.getTagName());
-        }
-
-        return tagString.toString();
+        return String.join(",", post.getTags().stream().map(Tag::getTagName).toList());
     }
 
-    public List<Post> sortPostsManually(List<Post> posts, String sort) {
-        for (int i = 0; i < posts.size() - 1; i++) {
-            for (int j = i + 1; j < posts.size(); j++) {
-                LocalDateTime t1 = posts.get(i).getPostPublishedAt();
-                LocalDateTime t2 = posts.get(j).getPostPublishedAt();
-
-                boolean shouldSwap = "asc".equalsIgnoreCase(sort) ? t1.isAfter(t2) : t1.isBefore(t2);
-                if (shouldSwap) {
-                    Post temp = posts.get(i);
-                    posts.set(i, posts.get(j));
-                    posts.set(j, temp);
-                }
-            }
-        }
-        return posts;
+    @Override
+    public Page<Post> getPostsByPublishedStatus(boolean isPublished, Pageable pageable) {
+        return postRepository.findByPostIsPublished(isPublished, pageable);
     }
 }

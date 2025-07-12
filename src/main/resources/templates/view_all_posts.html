@@ -31,10 +31,6 @@
             margin-bottom: 30px;
         }
 
-        .search-bar {
-            flex-grow: 1;
-        }
-
         .search-bar input[type="text"] {
             padding: 8px;
             width: 180px;
@@ -78,18 +74,20 @@
         .post-excerpt {
             font-size: 14px;
             line-height: 1.4;
+            margin-bottom: 8px;
         }
 
-        .tags {
-            margin-top: 8px;
+        .post-tags {
+            font-size: 12px;
+            font-style: italic;
+            margin-top: 6px;
         }
 
-        .tags span {
+        .post-tags span {
             background-color: #eee;
             padding: 4px 8px;
-            margin-right: 4px;
+            margin-right: 5px;
             border-radius: 4px;
-            font-size: 12px;
             display: inline-block;
         }
 
@@ -108,34 +106,71 @@
         .pagination a:hover {
             text-decoration: underline;
         }
+
+        .menu-wrapper {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: inline-block;
+        }
+
+        .menu-icon {
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .menu-wrapper:hover .dropdown {
+            display: block;
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 24px;
+            right: 0;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            min-width: 100px;
+            z-index: 999;
+        }
+
+        .dropdown a {
+            display: block;
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #000;
+            font-size: 14px;
+        }
+
+        .dropdown a:hover {
+            background-color: #f0f0f0;
+        }
     </style>
 </head>
 <body>
-
 <div class="container">
     <h1>My Blog Application</h1>
 
-    <form th:action="@{/posts/search}" method="get">
-        <div class="top-bar">
-            <div class="search-bar">
-                <input type="text" name="query" placeholder="Search..." th:value="${query}" />
-            </div>
+    <form th:action="@{/posts/all}" method="get" id="searchSortForm" class="top-bar">
+        <!-- Search -->
+        <div class="search-bar">
+            <input type="text" name="query" placeholder="Search..." th:value="${param.query}" />
+        </div>
 
-            <div class="filters">
-                <select name="filter">
-                    <option value="">Filter</option>
-                    <option value="published" th:selected="${filter == 'published'}">Published</option>
-                    <option value="draft" th:selected="${filter == 'draft'}">Draft</option>
-                </select>
+        <div class="filters">
+            <select name="filter" onchange="document.getElementById('searchSortForm').submit()">
+                <option value="">Filter</option>
+                <option value="published" th:selected="${param.filter == 'published'}">Published</option>
+                <option value="draft" th:selected="${param.filter == 'draft'}">Draft</option>
+            </select>
 
-                <select name="sort">
-                    <option value="">Sort</option>
-                    <option value="desc" th:selected="${sort == 'desc'}">Newest First</option>
-                    <option value="asc" th:selected="${sort == 'asc'}">Oldest First</option>
-                </select>
-
-                <button type="submit">Apply</button>
-            </div>
+            <select name="sort" onchange="document.getElementById('searchSortForm').submit()">
+                <option value="">Sort</option>
+                <option value="desc" th:selected="${param.sort == 'desc'}">Newest First</option>
+                <option value="asc" th:selected="${param.sort == 'asc'}">Oldest First</option>
+            </select>
         </div>
     </form>
 
@@ -146,23 +181,37 @@
                    th:text="${post.postTitle}"
                    style="text-decoration: none; color: black;"></a>
             </div>
+
             <div class="post-meta">
-                <span th:text="${post.author}"></span>,
-                <span th:text="${#temporals.format(post.postPublishedAt, 'dd/MM/yyyy')}"></span>
+                <span th:text="${post.author}">Author</span>,
+                <span th:text="${#temporals.format(post.postPublishedAt, 'dd/MM/yyyy')}">Date</span>
             </div>
-            <div class="post-excerpt" th:text="${post.postExcerpt}"></div>
-            <div class="tags" th:if="${post.tags != null}">
+
+            <div class="post-excerpt" th:text="${post.postExcerpt}">Excerpt</div>
+
+            <div class="post-tags" th:if="${post.tags != null}">
+                <strong>Tags:</strong>
                 <span th:each="tag : ${post.tags}" th:text="${tag.tagName}">Tag</span>
+            </div>
+
+            <div class="menu-wrapper">
+                <span class="menu-icon">&#8942;</span>
+                <div class="dropdown">
+                    <a th:href="@{/posts/edit/{id}(id=${post.postId})}">Edit</a>
+                    <a th:href="@{/posts/delete/{id}(id=${post.postId})}"
+                       onclick="return confirm('Are you sure you want to delete this post?');">Delete</a>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="pagination" th:if="${totalPages > 1}">
-        <a th:if="${currentPage > 0}" th:href="@{/posts/all(page=${currentPage - 1}, sort=${sort}, query=${query})}">&lt; Previous</a>
-        <a th:if="${currentPage + 1 < totalPages}" th:href="@{/posts/all(page=${currentPage + 1}, sort=${sort}, query=${query})}">Next &gt;</a>
+        <a th:if="${currentPage > 0}"
+           th:href="@{/posts/all(page=${currentPage - 1}, query=${param.query}, filter=${param.filter}, sort=${param.sort})}">&lt; Previous</a>
+
+        <a th:if="${currentPage + 1 < totalPages}"
+           th:href="@{/posts/all(page=${currentPage + 1}, query=${param.query}, filter=${param.filter}, sort=${param.sort})}">Next &gt;</a>
     </div>
-
 </div>
-
 </body>
 </html>

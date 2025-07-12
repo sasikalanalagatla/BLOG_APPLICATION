@@ -7,18 +7,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
-
-public interface PostRepository extends JpaRepository<Post,Long> {
-    boolean existsByPostTitle(String postTitle);
-
-    @Query(value = """
-    SELECT * FROM posts
-    WHERE LOWER(post_title) LIKE LOWER(CONCAT('%', :query, '%'))
-       OR LOWER(post_content) LIKE LOWER(CONCAT('%', :query, '%'))
-       OR LOWER(author) LIKE LOWER(CONCAT('%', :query, '%'))
-    """, nativeQuery = true)
-    List<Post> fullTextSearchNative(@Param("query") String query);
-
-    Page<Post> findAll(Pageable pageable);
+public interface PostRepository extends JpaRepository<Post, Long> {
+    @Query("""
+    SELECT p FROM Post p
+    WHERE LOWER(p.postTitle) LIKE LOWER(CONCAT('%', :query, '%'))
+       OR LOWER(p.postContent) LIKE LOWER(CONCAT('%', :query, '%'))
+       OR LOWER(p.author) LIKE LOWER(CONCAT('%', :query, '%'))
+    """)
+    Page<Post> searchWithPagination(@Param("query") String query, Pageable pageable);
+    Page<Post> findByPostIsPublished(boolean isPublished, Pageable pageable);
 }
