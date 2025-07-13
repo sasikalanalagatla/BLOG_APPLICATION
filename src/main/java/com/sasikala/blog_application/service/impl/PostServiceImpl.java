@@ -97,7 +97,30 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public Page<Post> getPostsByPublishedStatus(boolean isPublished, Pageable pageable) {
-        return postRepository.findByPostIsPublished(isPublished, pageable);
+    public Page<Post> searchPostsByQueryAndAuthors(String query, List<String> authors, Pageable pageable) {
+        if (query != null && !query.isEmpty() && authors != null && !authors.isEmpty()) {
+            return postRepository.findByTitleOrContentContainingAndAuthorIn(query, authors, pageable);
+        } else if (query != null && !query.isEmpty()) {
+            return postRepository.searchWithPagination(query, pageable);
+        } else {
+            return postRepository.findByAuthorIn(authors, pageable);
+        }
     }
+
+    @Override
+    public List<String> getAllAuthors() {
+        return postRepository.findDistinctAuthors();
+    }
+
+    @Override
+    public Page<Post> searchPostsByQueryAuthorsAndTags(String query, List<String> authors, List<String> tags, Pageable pageable) {
+        if ((query != null && !query.isBlank()) ||
+                (authors != null && !authors.isEmpty()) ||
+                (tags != null && !tags.isEmpty())) {
+            return postRepository.searchWithFilters(query, authors, tags, pageable);
+        }
+        return postRepository.findAll(pageable);
+    }
+
+
 }

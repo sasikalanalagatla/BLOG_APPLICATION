@@ -27,6 +27,7 @@ public class Post {
     @Column(nullable = false)
     private String postExcerpt;
 
+    @Column(columnDefinition = "TEXT")
     private String postContent;
 
     private String author;

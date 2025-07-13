@@ -31,39 +31,6 @@ public class PostController {
         this.commentService = commentService;
     }
 
-    @GetMapping("/all")
-    public String showAllPosts(@RequestParam(defaultValue = "0") int page,
-                               @RequestParam(defaultValue = "10") int size,
-                               @RequestParam(defaultValue = "desc") String sort,
-                               @RequestParam(required = false) String filter,
-                               @RequestParam(required = false) String query,
-                               Model model) {
-
-        Sort.Direction direction = sort.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, "postPublishedAt"));
-
-        Page<Post> postPage;
-
-        if ("published".equalsIgnoreCase(filter)) {
-            postPage = postService.getPostsByPublishedStatus(true, pageable);
-        } else if ("draft".equalsIgnoreCase(filter)) {
-            postPage = postService.getPostsByPublishedStatus(false, pageable);
-        } else if (query != null && !query.trim().isEmpty()) {
-            postPage = postService.searchPosts(query, pageable);
-        } else {
-            postPage = postService.getAllPosts(pageable);
-        }
-
-        model.addAttribute("posts", postPage.getContent());
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", postPage.getTotalPages());
-        model.addAttribute("sort", sort);
-        model.addAttribute("filter", filter);
-        model.addAttribute("query", query);
-
-        return "view_all_posts";
-    }
-
     @GetMapping("/create")
     public String showCreatePostForm(Model model) {
         model.addAttribute("post", new Post());
@@ -120,21 +87,36 @@ public class PostController {
         return "redirect:/posts/all";
     }
 
-    @GetMapping("/search")
-    public String searchPosts(@RequestParam String query,
-                              @RequestParam(defaultValue = "0") int page,
-                              @RequestParam(defaultValue = "10") int size,
-                              @RequestParam(defaultValue = "desc") String sort,
-                              Model model) {
+    @GetMapping("/all")
+    public String showAllPosts(@RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "10") int size,
+                               @RequestParam(defaultValue = "desc") String sort,
+                               @RequestParam(required = false) String query,
+                               @RequestParam(required = false) List<String> authors,
+                               @RequestParam(required = false) List<String> tags,
+                               @RequestParam(defaultValue = "false") boolean queryOnly,
+                               Model model) {
+
+        if (queryOnly) {
+            authors = null;
+            tags = null;
+            sort = "desc";
+        }
+
         Sort.Direction direction = sort.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, "postCreatedAt"));
-        Page<Post> postPage = postService.searchPosts(query, pageable);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, "postPublishedAt"));
+        Page<Post> postPage = postService.searchPostsByQueryAuthorsAndTags(query, authors, tags, pageable);
 
         model.addAttribute("posts", postPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", postPage.getTotalPages());
-        model.addAttribute("sort", sort);
         model.addAttribute("query", query);
+        model.addAttribute("sort", sort);
+        model.addAttribute("selectedAuthors", authors);
+        model.addAttribute("selectedTags", tags);
+        model.addAttribute("allAuthors", postService.getAllAuthors());
+        model.addAttribute("allTags", tagService.getAllTags());
+
         return "view_all_posts";
     }
 }

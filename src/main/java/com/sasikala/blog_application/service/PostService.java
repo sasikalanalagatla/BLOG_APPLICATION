@@ -4,6 +4,8 @@ import com.sasikala.blog_application.model.Post;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 public interface PostService {
     void savePostWithTags(Post post, String tagInput);
 
@@ -19,5 +21,12 @@ public interface PostService {
 
     String getCommaSeparatedTagsForPost(Long postId);
 
-    Page<Post> getPostsByPublishedStatus(boolean isPublished, Pageable pageable);
+    Page<Post> searchPostsByQueryAndAuthors(String query, List<String> authors, Pageable pageable);
+
+    List<String> getAllAuthors();
+
+    Page<Post> searchPostsByQueryAuthorsAndTags(String query, List<String> authors, List<String> tags,
+                                                Pageable pageable);
+
+
 }
