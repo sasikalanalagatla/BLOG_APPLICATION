@@ -41,10 +41,12 @@
         }
 
         .sidebar input[type="text"],
-        .sidebar select {
+        .sidebar select[multiple],
+        .sidebar select[name="sort"] {
             width: 100%;
             padding: 6px;
             margin-bottom: 10px;
+            box-sizing: border-box;
         }
 
         .sidebar button {
@@ -156,7 +158,6 @@
             text-decoration: none;
             color: black;
         }
-
     </style>
 </head>
 <body>
@@ -166,10 +167,12 @@
     <div class="layout">
         <aside class="sidebar">
             <form th:action="@{/posts/all}" method="get">
+
                 <label>Search</label>
                 <input type="text" name="query" placeholder="Search..." th:value="${query}"
-                       oninput="this.form.queryOnly.value = 'true';" />
-                <input type="hidden" name="queryOnly" value="false" />
+                       oninput="this.form.queryOnly.value = 'true';"/>
+                <input type="hidden" name="queryOnly" value="false"/>
+
                 <label>Sort By</label>
                 <select name="sort" onchange="this.form.submit()">
                     <option value="desc" th:selected="${sort == 'desc'}">Newest First</option>
@@ -191,7 +194,7 @@
                         <input type="checkbox"
                                name="tags"
                                th:value="${tag.tagName}"
-                               th:checked="${selectedTags != null and #lists.contains(selectedTags, tag.tagName)}" />
+                               th:checked="${selectedTags != null and #lists.contains(selectedTags, tag.tagName)}"/>
                         <span th:text="${tag.tagName}">Tag</span>
                     </label>
                 </div>
