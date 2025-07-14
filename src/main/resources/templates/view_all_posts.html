@@ -18,8 +18,25 @@
         }
 
         h1 {
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             font-size: 28px;
+        }
+
+        .create-post-button {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .create-post-button a {
+            text-decoration: none;
+        }
+
+        .create-post-button button {
+            padding: 8px 16px;
+            background-color: black;
+            color: white;
+            border: none;
+            cursor: pointer;
         }
 
         .layout {
@@ -163,6 +180,12 @@
 <body>
 <div class="container">
     <h1>My Blog Application</h1>
+
+    <div class="create-post-button">
+        <a th:href="@{/posts/create}">
+            <button type="button">+ Create New Post</button>
+        </a>
+    </div>
 
     <div class="layout">
         <aside class="sidebar">

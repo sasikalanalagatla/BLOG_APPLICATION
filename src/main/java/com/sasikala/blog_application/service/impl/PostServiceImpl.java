@@ -81,30 +81,9 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public Page<Post> getAllPosts(Pageable pageable) {
-        return postRepository.findAll(pageable);
-    }
-
-    @Override
-    public Page<Post> searchPosts(String query, Pageable pageable) {
-        return postRepository.searchWithPagination(query, pageable);
-    }
-
-    @Override
     public String getCommaSeparatedTagsForPost(Long postId) {
         Post post = getPostById(postId);
         return String.join(",", post.getTags().stream().map(Tag::getTagName).toList());
-    }
-
-    @Override
-    public Page<Post> searchPostsByQueryAndAuthors(String query, List<String> authors, Pageable pageable) {
-        if (query != null && !query.isEmpty() && authors != null && !authors.isEmpty()) {
-            return postRepository.findByTitleOrContentContainingAndAuthorIn(query, authors, pageable);
-        } else if (query != null && !query.isEmpty()) {
-            return postRepository.searchWithPagination(query, pageable);
-        } else {
-            return postRepository.findByAuthorIn(authors, pageable);
-        }
     }
 
     @Override
@@ -121,6 +100,5 @@ public class PostServiceImpl implements PostService {
         }
         return postRepository.findAll(pageable);
     }
-
 
 }

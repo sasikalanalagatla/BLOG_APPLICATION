@@ -15,13 +15,7 @@ public interface PostService {
 
     Post getPostById(Long postId);
 
-    Page<Post> getAllPosts(Pageable pageable);
-
-    Page<Post> searchPosts(String query, Pageable pageable);
-
     String getCommaSeparatedTagsForPost(Long postId);
-
-    Page<Post> searchPostsByQueryAndAuthors(String query, List<String> authors, Pageable pageable);
 
     List<String> getAllAuthors();
 

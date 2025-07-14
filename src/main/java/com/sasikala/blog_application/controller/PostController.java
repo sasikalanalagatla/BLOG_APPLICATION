@@ -98,7 +98,7 @@ public class PostController {
                                Model model) {
 
         if (queryOnly) {
-            authors = null;
+             authors = null;
             tags = null;
             sort = "desc";
         }
