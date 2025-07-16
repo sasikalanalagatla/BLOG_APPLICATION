@@ -22,7 +22,6 @@ import java.util.List;
 import static com.spring.blog_application.constants.BlogConstants.*;
 
 @Controller
-@RequestMapping("/posts")
 public class PostController {
 
     private final PostService postService;
@@ -41,7 +40,7 @@ public class PostController {
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
-    @GetMapping("/create")
+    @GetMapping("/posts/create")
     public String showCreatePostForm(Model model, Principal principal) {
         model.addAttribute("post", new Post());
         model.addAttribute("allTags", tagService.getAllTags());
@@ -54,7 +53,7 @@ public class PostController {
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
-    @PostMapping("/save")
+    @PostMapping("/posts/save")
     public String savePost(@ModelAttribute("post") Post post,
                            @RequestParam("tagInput") String tagInput,
                            @RequestParam(value = "authorId", required = false) Long authorId,
@@ -69,7 +68,7 @@ public class PostController {
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
-    @PostMapping("/update")
+    @PostMapping("/posts/update")
     public String updatePost(@ModelAttribute("post") Post updatedPost,
                              @RequestParam("tagInput") String tagInput,
                              @RequestParam(value = "authorId", required = false) Long authorId,
@@ -89,7 +88,7 @@ public class PostController {
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
-    @GetMapping("/edit/{id}")
+    @GetMapping("/posts/edit/{id}")
     public String showEditPostForm(@PathVariable Long id, Model model, Principal principal) {
         Post post = postService.getPostById(id);
 
@@ -109,7 +108,7 @@ public class PostController {
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
-    @GetMapping("/delete/{id}")
+    @GetMapping("/posts/delete/{id}")
     public String deletePost(@PathVariable Long id, Principal principal) {
         Post post = postService.getPostById(id);
 
@@ -122,7 +121,7 @@ public class PostController {
         return REDIRECT_ALL_POSTS;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/posts/{id}")
     public String viewPostDetails(@PathVariable Long id, Model model, Principal principal) {
         Post post = postService.getPostById(id);
         List<Comment> comments = commentService.getCommentsForPost(id);
@@ -144,7 +143,7 @@ public class PostController {
         return VIEW_POST;
     }
 
-    @PostMapping("/{id}/comment")
+    @PostMapping("/posts/{id}/comment")
     public String addComment(@PathVariable Long id,
                              @ModelAttribute("comment") Comment comment) {
         Post post = postService.getPostById(id);
@@ -154,7 +153,7 @@ public class PostController {
         return REDIRECT_POST_DETAIL_PREFIX + id;
     }
 
-    @GetMapping("/all")
+    @GetMapping("/")
     public String showAllPosts(@RequestParam(defaultValue = "0") int page,
                                @RequestParam(defaultValue = "10") int size,
                                @RequestParam(defaultValue = "desc") String sort,

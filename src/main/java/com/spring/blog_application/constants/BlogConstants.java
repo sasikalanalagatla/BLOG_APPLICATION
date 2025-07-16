@@ -10,7 +10,7 @@ public class BlogConstants {
     public static final String ROLE_AUTHOR = "ROLE_AUTHOR";
     public static final String REDIRECT_HOME = "redirect:/";
     public static final String REDIRECT_ACCESS_DENIED = "error/403";
-    public static final String REDIRECT_ALL_POSTS = "redirect:/posts/all";
+    public static final String REDIRECT_ALL_POSTS = "redirect:/";
     public static final String VIEW_EDIT_COMMENT = "edit_comment";
     public static final String REDIRECT_POST_DETAIL_PREFIX = "redirect:/posts/";
     public static final String VIEW_CREATE_POST = "create_post";

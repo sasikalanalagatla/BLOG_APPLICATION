@@ -26,8 +26,8 @@ public class WebSecurityConfig {
                         .ignoringRequestMatchers("/posts/*/comment", "/logout")
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/register", "/login", "/css/**", "/js/**").permitAll()
-                        .requestMatchers("/posts/all", "/posts/{id}").permitAll()
+                        .requestMatchers( "/register", "/login").permitAll()
+                        .requestMatchers("/", "/posts/{id}").permitAll()
                         .requestMatchers("/posts/*/comment").permitAll()
                         .requestMatchers("/posts/create", "/posts/edit/**", "/posts/delete/**",
                                 "/posts/save", "/posts/update")
@@ -36,13 +36,13 @@ public class WebSecurityConfig {
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/posts/all", true)
+                        .defaultSuccessUrl("/", true)
                         .failureUrl("/login?error=true")
                         .permitAll()
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/posts/all")
+                        .logoutSuccessUrl("/")
                         .permitAll()
                 )
                 .exceptionHandling(handling -> handling

@@ -241,7 +241,7 @@
 
     <div class="layout">
         <aside class="sidebar">
-            <form th:action="@{/posts/all}" method="get">
+            <form th:action="@{/}" method="get">
                 <label>Search</label>
                 <input type="text" name="query" placeholder="Search..." th:value="${query}"
                        oninput="this.form.queryOnly.value = 'true';"/>
@@ -310,11 +310,11 @@
 
             <div class="pagination" th:if="${totalPages > 1}">
                 <a th:if="${currentPage > 0}"
-                   th:href="@{/posts/all(page=${currentPage - 1}, size=10, sort=${sort}, query=${query},
+                   th:href="@{/(page=${currentPage - 1}, size=10, sort=${sort}, query=${query},
                    authors=${selectedAuthors}, tags=${selectedTags})}">&lt; Previous</a>
 
                 <a th:if="${currentPage + 1 < totalPages}"
-                   th:href="@{/posts/all(page=${currentPage + 1}, size=10, sort=${sort}, query=${query},
+                   th:href="@{/(page=${currentPage + 1}, size=10, sort=${sort}, query=${query},
                    authors=${selectedAuthors}, tags=${selectedTags})}">Next &gt;</a>
             </div>
         </section>
