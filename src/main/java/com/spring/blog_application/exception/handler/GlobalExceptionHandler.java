@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     @ExceptionHandler
     public ResponseEntity<ErrorResponse> handleException(Exception exception){
         ErrorResponse errorresponse = new ErrorResponse();
@@ -37,5 +38,4 @@ public class GlobalExceptionHandler {
         mav.setViewName("redirect:/access-denied");
         return mav;
     }
-
 }

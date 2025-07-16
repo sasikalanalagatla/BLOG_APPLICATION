@@ -11,6 +11,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import static com.spring.blog_application.constants.BlogConstants.*;
+
 @Controller
 @RequestMapping("/comments")
 public class CommentController {
@@ -28,14 +30,15 @@ public class CommentController {
         String loggedInUser = SecurityContextHolder.getContext().getAuthentication().getName();
         String postAuthor = comment.getPost().getAuthor();
         boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().
-                toString().contains("ROLE_ADMIN");
+                toString().contains(ROLE_ADMIN);
 
         if (!loggedInUser.equals(postAuthor) && !isAdmin) {
-            return "error/403";
+            return REDIRECT_ACCESS_DENIED;
         }
 
         model.addAttribute("comment", comment);
-        return "edit_comment";
+
+        return VIEW_EDIT_COMMENT;
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -47,15 +50,16 @@ public class CommentController {
         String loggedInUser = SecurityContextHolder.getContext().getAuthentication().getName();
         String postAuthor = existingComment.getPost().getAuthor();
         boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().
-                toString().contains("ROLE_ADMIN");
+                toString().contains(ROLE_ADMIN);
 
         if (!loggedInUser.equals(postAuthor) && !isAdmin) {
-            return "error/403";
+            return REDIRECT_ACCESS_DENIED;
         }
 
         if (result.hasErrors()) {
             comment.setPost(existingComment.getPost());
-            return "edit_comment";
+
+            return VIEW_EDIT_COMMENT;
         }
 
         existingComment.setCommenterName(comment.getCommenterName());
@@ -63,7 +67,8 @@ public class CommentController {
         existingComment.setCommentContent(comment.getCommentContent());
 
         commentService.saveComment(existingComment);
-        return "redirect:/posts/" + existingComment.getPost().getPostId();
+
+        return REDIRECT_POST_DETAIL_PREFIX + existingComment.getPost().getPostId();
     }
 
     @PostMapping("/delete/{commentId}")
@@ -72,15 +77,17 @@ public class CommentController {
         String loggedInUsername = SecurityContextHolder.getContext().getAuthentication().getName();
         String postAuthor = comment.getPost().getAuthor();
         boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().
-                toString().contains("ROLE_ADMIN");
+                toString().contains(ROLE_ADMIN);
 
         if (!loggedInUsername.equals(postAuthor) && !isAdmin) {
             redirectAttributes.addFlashAttribute("error",
                     "You are not allowed to delete this comment.");
-            return "redirect:/";
+
+            return REDIRECT_HOME;
         }
 
         commentService.deleteById(commentId);
-        return "redirect:/posts/" + comment.getPost().getPostId();
+
+        return REDIRECT_POST_DETAIL_PREFIX + comment.getPost().getPostId();
     }
 }

@@ -36,8 +36,6 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void savePostWithTags(Post post, String tagInput, String username) {
-        User author = userRepository.findByUserName(username)
-                .orElseThrow(() -> new NotFoundException("Author not found"));
         post.setAuthor(username);
         post.setTags(parseTags(tagInput));
         post.setPostPublishedAt(LocalDateTime.now());
@@ -71,6 +69,7 @@ public class PostServiceImpl implements PostService {
         }
 
         existingPost.setTags(parseTags(tagInput));
+
         postRepository.save(existingPost);
     }
 
@@ -93,6 +92,7 @@ public class PostServiceImpl implements PostService {
         }
 
         existingPost.setTags(parseTags(tagInput));
+
         postRepository.save(existingPost);
     }
 
@@ -144,10 +144,13 @@ public class PostServiceImpl implements PostService {
 
     private List<Tag> parseTags(String tagInput) {
         List<Tag> tags = new ArrayList<>();
+
         if (tagInput != null && !tagInput.trim().isEmpty()) {
             String[] tagNames = tagInput.split(",");
+
             for (String name : tagNames) {
                 String tagName = name.trim().toLowerCase();
+
                 if (!tagName.isEmpty()) {
                     Tag tag = tagRepository.findByTagName(tagName)
                             .orElseGet(() -> tagRepository.save(new Tag(tagName)));

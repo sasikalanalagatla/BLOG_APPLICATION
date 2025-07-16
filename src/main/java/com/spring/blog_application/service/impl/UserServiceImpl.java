@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static com.spring.blog_application.constants.BlogConstants.ROLE_AUTHOR;
+import static com.spring.blog_application.constants.BlogConstants.USER_NOT_FOUND;
+
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -20,11 +23,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getUserByUsername(String username) {
         return userRepository.findByUserName(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+                .orElseThrow(() -> new UsernameNotFoundException(USER_NOT_FOUND+ username));
     }
 
     @Override
     public List<User> getAllAuthors() {
-        return userRepository.findByRole("ROLE_AUTHOR");
+        return userRepository.findByRole(ROLE_AUTHOR);
     }
 }

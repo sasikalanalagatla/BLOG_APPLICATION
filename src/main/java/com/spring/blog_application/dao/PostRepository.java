@@ -32,7 +32,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     )
     AND (:authors IS NULL OR p.author IN :authors)
     AND (:tags IS NULL OR t.tagName IN :tags)
-""")
+    """)
     Page<Post> searchWithFilters(@Param("query") String query,
                                  @Param("authors") List<String> authors,
                                  @Param("tags") List<String> tags,

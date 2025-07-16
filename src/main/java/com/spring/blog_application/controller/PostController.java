@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
 import java.util.List;
 
+import static com.spring.blog_application.constants.BlogConstants.*;
+
 @Controller
 @RequestMapping("/posts")
 public class PostController {
@@ -48,7 +50,7 @@ public class PostController {
             model.addAttribute("allAuthors", userService.getAllAuthors());
         }
 
-        return "create_post";
+        return VIEW_CREATE_POST;
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
@@ -62,7 +64,8 @@ public class PostController {
         } else {
             postService.savePostWithTags(post, tagInput, principal.getName());
         }
-        return "redirect:/posts/all";
+
+        return REDIRECT_ALL_POSTS;
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
@@ -71,7 +74,6 @@ public class PostController {
                              @RequestParam("tagInput") String tagInput,
                              @RequestParam(value = "authorId", required = false) Long authorId,
                              Principal principal) {
-
         Post existingPost = postService.getPostById(updatedPost.getPostId());
 
         updatedPost.setPostPublishedAt(existingPost.getPostPublishedAt());
@@ -83,7 +85,7 @@ public class PostController {
             postService.updatePostWithTags(updatedPost, tagInput);
         }
 
-        return "redirect:/posts/all";
+        return REDIRECT_ALL_POSTS;
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
@@ -103,7 +105,7 @@ public class PostController {
             model.addAttribute("allAuthors", userService.getAllAuthors());
         }
 
-        return "edit_post";
+        return VIEW_EDIT_POST;
     }
 
     @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
@@ -116,7 +118,8 @@ public class PostController {
         }
 
         postService.deletePost(id);
-        return "redirect:/posts/all";
+
+        return REDIRECT_ALL_POSTS;
     }
 
     @GetMapping("/{id}")
@@ -138,7 +141,7 @@ public class PostController {
             model.addAttribute("canModerateComments", false);
         }
 
-        return "view_post";
+        return VIEW_POST;
     }
 
     @PostMapping("/{id}/comment")
@@ -147,7 +150,8 @@ public class PostController {
         Post post = postService.getPostById(id);
         comment.setPost(post);
         commentService.saveComment(comment);
-        return "redirect:/posts/" + id;
+
+        return REDIRECT_POST_DETAIL_PREFIX + id;
     }
 
     @GetMapping("/all")
@@ -159,7 +163,6 @@ public class PostController {
                                @RequestParam(required = false) List<String> tags,
                                @RequestParam(defaultValue = "false") boolean queryOnly,
                                Model model) {
-
         if (queryOnly) {
             authors = null;
             tags = null;
@@ -167,6 +170,7 @@ public class PostController {
         }
 
         Sort.Direction direction = sort.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, "postPublishedAt"));
         Page<Post> postPage = postService.searchPostsByQueryAuthorsAndTags(query, authors, tags, pageable);
 
@@ -180,11 +184,11 @@ public class PostController {
         model.addAttribute("allAuthors", postService.getAllAuthors());
         model.addAttribute("allTags", tagService.getAllTags());
 
-        return "view_all_posts";
+        return VIEW_ALL_POSTS;
     }
 
     private boolean isAdmin(Principal principal) {
         return principal != null &&
-                userService.getUserByUsername(principal.getName()).getRole().equals("ROLE_ADMIN");
+                userService.getUserByUsername(principal.getName()).getRole().equals(ROLE_ADMIN);
     }
 }

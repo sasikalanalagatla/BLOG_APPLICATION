@@ -9,6 +9,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import static com.spring.blog_application.constants.BlogConstants.*;
+
 @Controller
 public class UserController {
 
@@ -22,31 +24,30 @@ public class UserController {
 
     @GetMapping("/login")
     public String loginPage() {
-        return "login";
+        return VIEW_LOGIN;
     }
 
     @GetMapping("/register")
     public String showRegistrationForm(Model model) {
         model.addAttribute("user", new User());
-        return "register";
+        return VIEW_REGISTER;
     }
 
     @PostMapping("/register")
     public String processRegistration(@ModelAttribute("user") @Valid User user,
                                       BindingResult result,
                                       Model model) {
-
         if (result.hasErrors()) {
-            return "register";
+            return VIEW_REGISTER;
         }
 
         if (userRepository.findByUserName(user.getUserName()).isPresent()) {
             model.addAttribute("error", "Username already exists!");
-            return "register";
+
+            return VIEW_REGISTER;
         }
 
-        user.setRole("ROLE_AUTHOR");
-
+        user.setRole(ROLE_AUTHOR);
         user.setUserPassword(passwordEncoder.encode(user.getUserPassword()));
         userRepository.save(user);
 
