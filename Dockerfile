@@ -1,17 +1,15 @@
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:21-jdk as builder
 WORKDIR /app
+COPY .mvn/ .mvn
+COPY mvnw pom.xml ./
+RUN ./mvnw dependency:go-offline
 
-RUN apt-get update && apt-get install -y maven
+COPY src ./src
+RUN ./mvnw clean package -DskipTests
 
-COPY . .
-
-RUN mvn clean package -DskipTests
-
-FROM eclipse-temurin:21-jdk
+FROM eclipse-temurin:21-jre
 WORKDIR /app
+COPY --from=builder /app/target/app.jar ./app.jar
 
-COPY --from=build /app/target/*.jar app.jar
-
-EXPOSE 8080
-
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# 👇 limit max heap size to 256MB
+ENTRYPOINT ["java", "-Xmx256m", "-jar", "app.jar"]
