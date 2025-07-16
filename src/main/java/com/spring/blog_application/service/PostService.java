@@ -24,4 +24,5 @@ public interface PostService {
 
     void savePostAsAdmin(Post post, Long authorId, String tagInput);
 
-    void updatePostWithTagsAsAdmin(Post post, String tagInput, Long authorId);}
+    void updatePostWithTagsAsAdmin(Post post, String tagInput, Long authorId);
+}
