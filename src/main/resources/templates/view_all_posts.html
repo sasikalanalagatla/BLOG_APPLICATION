@@ -181,6 +181,20 @@
 <div class="container">
     <h1>My Blog Application</h1>
 
+    <div style="text-align: right; margin-bottom: 10px;">
+        <div th:if="${not #authorization.expression('isAuthenticated()')}">
+            <a th:href="@{/login}" style="margin-right: 10px;">Login</a>
+            <a th:href="@{/register}">Sign Up</a>
+        </div>
+
+        <div th:if="${#authorization.expression('isAuthenticated()')}">
+            <span th:text="'Hello, ' + ${#authentication.name} + '!'"></span>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" style="background: none; border: none; color: blue; cursor: pointer; margin-left: 10px;">Logout</button>
+            </form>
+        </div>
+    </div>
+
     <div class="create-post-button">
         <a th:href="@{/posts/create}">
             <button type="button">+ Create New Post</button>
@@ -190,7 +204,6 @@
     <div class="layout">
         <aside class="sidebar">
             <form th:action="@{/posts/all}" method="get">
-
                 <label>Search</label>
                 <input type="text" name="query" placeholder="Search..." th:value="${query}"
                        oninput="this.form.queryOnly.value = 'true';"/>
@@ -231,7 +244,8 @@
                 <div th:each="post : ${posts}" class="post-card">
                     <div class="menu-wrapper">
                         <span class="menu-icon">&#8942;</span>
-                        <div class="dropdown">
+                        <div th:if="${#authorization.expression('hasRole(''ADMIN'')') or
+                         post.author == #authentication.name}" class="dropdown">
                             <a th:href="@{/posts/edit/{id}(id=${post.postId})}">Edit</a>
                             <a th:href="@{/posts/delete/{id}(id=${post.postId})}"
                                onclick="return confirm('Are you sure you want to delete this post?');">Delete</a>

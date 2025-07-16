@@ -103,9 +103,9 @@
 
         <div class="form-group">
             <label for="author" class="required">Author</label>
-            <input type="text" id="author" th:field="*{author}" required />
+            <input type="text" id="author" th:value="${#authentication.name}" disabled />
+            <input type="hidden" th:field="*{author}" th:value="${#authentication.name}" />
         </div>
-
         <div class="form-group">
             <label>
                 <input type="checkbox" th:field="*{postIsPublished}" />
