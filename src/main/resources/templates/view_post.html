@@ -23,7 +23,7 @@
         }
 
         h1 {
-            color: #222;
+            color: black;
         }
 
         .meta {
@@ -38,7 +38,8 @@
         }
 
         .tags span {
-            background-color: #eee;
+            background-color: black;
+            color: white;
             padding: 5px 10px;
             margin-right: 5px;
             border-radius: 4px;
@@ -49,11 +50,12 @@
             display: inline-block;
             margin-top: 30px;
             text-decoration: none;
-            color: #007BFF;
+            color: black;
         }
 
         .back-link:hover {
             text-decoration: underline;
+            color: #333;
         }
 
         .comments-section {
@@ -79,7 +81,7 @@
         .comment-actions a,
         .comment-actions button {
             margin-right: 10px;
-            color: #007BFF;
+            color: black;
             background: none;
             border: none;
             cursor: pointer;
@@ -107,7 +109,7 @@
             margin-top: 12px;
             padding: 8px 16px;
             font-size: 14px;
-            background-color: #007BFF;
+            background-color: black;
             color: white;
             border: none;
             border-radius: 4px;
@@ -115,7 +117,7 @@
         }
 
         button:hover {
-            background-color: #0056b3;
+            background-color: #222;
         }
     </style>
 </head>
@@ -127,7 +129,6 @@
     <div class="meta">
         <p><strong>Author:</strong> <span th:text="${post.author}">Author</span></p>
 
-        <!-- Handle publishedAt null gracefully -->
         <p th:if="${post.postPublishedAt != null}">
             <strong>Published At:</strong>
             <span th:text="${#temporals.format(post.postPublishedAt, 'dd MMM yyyy HH:mm')}">Published Date</span>
@@ -166,7 +167,6 @@
             <span th:text="${#temporals.format(c.commentCreatedAt, 'dd MMM yyyy HH:mm')}">Date</span>
             <p th:text="${c.commentContent}">Comment here...</p>
 
-            <!-- Show actions only to post author or ADMIN -->
             <div class="comment-actions" th:if="${canModerateComments}">
                 <a th:href="@{/comments/edit(id=${c.commentId})}">Edit</a>
 

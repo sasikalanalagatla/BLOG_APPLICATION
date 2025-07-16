@@ -20,6 +20,7 @@
         h1 {
             margin-bottom: 10px;
             font-size: 28px;
+            color: black;
         }
 
         .create-post-button {
@@ -47,14 +48,16 @@
         .sidebar {
             width: 250px;
             flex-shrink: 0;
-            border: 1px solid #ccc;
+            border: 1px solid black;
             padding: 15px;
+            background-color: #f9f9f9;
         }
 
         .sidebar label {
             font-weight: bold;
             margin-top: 10px;
             display: block;
+            color: black;
         }
 
         .sidebar input[type="text"],
@@ -64,12 +67,18 @@
             padding: 6px;
             margin-bottom: 10px;
             box-sizing: border-box;
+            border: 1px solid black;
+            color: black;
         }
 
         .sidebar button {
             padding: 8px 12px;
             margin-top: 10px;
             width: 100%;
+            background-color: black;
+            color: white;
+            border: none;
+            cursor: pointer;
         }
 
         .main-content {
@@ -83,11 +92,11 @@
         }
 
         .post-card {
-            border: 1px solid #ccc;
+            border: 1px solid black;
             padding: 12px;
             min-height: 150px;
             font-size: 14px;
-            background: #fff;
+            background: white;
             position: relative;
             transition: box-shadow 0.3s;
         }
@@ -100,18 +109,19 @@
             font-size: 16px;
             font-weight: bold;
             text-decoration: none;
-            color: #000;
+            color: black;
         }
 
         .post-meta {
             font-size: 12px;
-            color: #666;
+            color: #444;
             margin-top: 5px;
         }
 
         .post-excerpt {
             margin: 8px 0;
             font-size: 13px;
+            color: black;
         }
 
         .post-tags {
@@ -119,7 +129,8 @@
         }
 
         .post-tags span {
-            background-color: #eee;
+            background-color: black;
+            color: white;
             padding: 3px 6px;
             margin-right: 5px;
             font-size: 12px;
@@ -136,6 +147,7 @@
 
         .menu-icon {
             font-size: 16px;
+            color: black;
         }
 
         .dropdown {
@@ -143,8 +155,7 @@
             position: absolute;
             right: 0;
             top: 20px;
-            background: #fff;
-            border: 1px solid #ccc;
+            background: black;
             z-index: 1000;
             min-width: 100px;
         }
@@ -156,13 +167,14 @@
         .dropdown a {
             display: block;
             padding: 8px 12px;
-            color: black;
+            color: white;
             text-decoration: none;
             font-size: 13px;
         }
 
         .dropdown a:hover {
-            background-color: #f0f0f0;
+            background-color: white;
+            color: black;
         }
 
         .pagination {
@@ -174,6 +186,32 @@
         .pagination a {
             text-decoration: none;
             color: black;
+        }
+
+        a {
+            color: black;
+        }
+
+        a:hover {
+            color: #444;
+        }
+
+        .logout-button {
+            background: none;
+            border: none;
+            color: black;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .logout-button:hover {
+            text-decoration: underline;
+            color: #333;
+        }
+
+        button {
+            cursor: pointer;
         }
     </style>
 </head>
@@ -190,7 +228,7 @@
         <div th:if="${#authorization.expression('isAuthenticated()')}">
             <span th:text="'Hello, ' + ${#authentication.name} + '!'"></span>
             <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" style="background: none; border: none; color: blue; cursor: pointer; margin-left: 10px;">Logout</button>
+                <button type="submit" class="logout-button">Logout</button>
             </form>
         </div>
     </div>
