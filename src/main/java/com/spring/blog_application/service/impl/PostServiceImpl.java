@@ -107,11 +107,6 @@ public class PostServiceImpl implements PostService {
         return postRepository.findAll(pageable);
     }
 
-    @Override
-    public List<Post> getAllPosts() {
-        return postRepository.findAll();
-    }
-
     private List<Tag> parseTags(String tagInput) {
         List<Tag> tags = new ArrayList<>();
 

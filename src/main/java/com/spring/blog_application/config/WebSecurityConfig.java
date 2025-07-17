@@ -60,7 +60,6 @@ public class WebSecurityConfig {
                 .securityMatcher("/api/**")
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/posts/**","/api/comments/**","/api/users/**").permitAll()
                         .requestMatchers( "/api/users/register").permitAll()
                         .requestMatchers("/api/posts/", "/api/posts/{id}").permitAll()
                         .requestMatchers("/api/comments/{postId}").permitAll()

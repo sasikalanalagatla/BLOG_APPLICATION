@@ -22,5 +22,4 @@ public interface PostService {
 
     Page<Post> searchPostsByQueryAuthorsAndTags(String query, List<String> authors, List<String> tags, Pageable pageable);
 
-    List<Post> getAllPosts();
 }
