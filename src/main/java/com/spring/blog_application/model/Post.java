@@ -1,5 +1,6 @@
 package com.spring.blog_application.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -45,6 +46,7 @@ public class Post {
     private LocalDateTime postUpdatedAt;
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.REMOVE)
+    @JsonIgnoreProperties("post")
     private List<Comment> comments;
 
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})

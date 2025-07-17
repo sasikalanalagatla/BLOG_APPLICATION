@@ -43,18 +43,6 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public void savePostAsAdmin(Post post, Long authorId, String tagInput) {
-        String username = userRepository.findById(authorId)
-                .map(User::getUserName)
-                .orElseThrow(() -> new NotFoundException(AUTHOR_NOT_FOUND));
-
-        post.setAuthor(username);
-        post.setTags(parseTags(tagInput));
-        post.setPostPublishedAt(LocalDateTime.now());
-        postRepository.save(post);
-    }
-
-    @Override
     public void updatePostWithTags(Post post, String tagInput) {
         Post existingPost = postRepository.findById(post.getPostId())
                 .orElseThrow(() -> new NotFoundException(POST_NOT_FOUND));
@@ -66,29 +54,6 @@ public class PostServiceImpl implements PostService {
         if (post.isPostIsPublished() && !existingPost.isPostIsPublished()) {
             existingPost.setPostIsPublished(true);
             existingPost.setPostPublishedAt(LocalDateTime.now());
-        }
-
-        existingPost.setTags(parseTags(tagInput));
-
-        postRepository.save(existingPost);
-    }
-
-    @Override
-    public void updatePostWithTagsAsAdmin(Post post, String tagInput, Long authorId) {
-        Post existingPost = postRepository.findById(post.getPostId())
-                .orElseThrow(() -> new NotFoundException(POST_NOT_FOUND));
-
-        existingPost.setPostTitle(post.getPostTitle());
-        existingPost.setPostContent(post.getPostContent());
-        existingPost.setPostExcerpt(post.getPostExcerpt());
-        existingPost.setPostIsPublished(post.isPostIsPublished());
-        existingPost.setPostPublishedAt(post.getPostPublishedAt());
-
-        if (authorId != null) {
-            String username = userRepository.findById(authorId)
-                    .map(User::getUserName)
-                    .orElseThrow(() -> new NotFoundException(AUTHOR_NOT_FOUND));
-            existingPost.setAuthor(username);
         }
 
         existingPost.setTags(parseTags(tagInput));
@@ -140,6 +105,11 @@ public class PostServiceImpl implements PostService {
             return postRepository.searchWithFilters(query, authors, tags, pageable);
         }
         return postRepository.findAll(pageable);
+    }
+
+    @Override
+    public List<Post> getAllPosts() {
+        return postRepository.findAll();
     }
 
     private List<Tag> parseTags(String tagInput) {

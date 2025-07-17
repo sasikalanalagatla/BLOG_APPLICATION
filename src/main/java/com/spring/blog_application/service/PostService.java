@@ -22,7 +22,5 @@ public interface PostService {
 
     Page<Post> searchPostsByQueryAuthorsAndTags(String query, List<String> authors, List<String> tags, Pageable pageable);
 
-    void savePostAsAdmin(Post post, Long authorId, String tagInput);
-
-    void updatePostWithTagsAsAdmin(Post post, String tagInput, Long authorId);
+    List<Post> getAllPosts();
 }

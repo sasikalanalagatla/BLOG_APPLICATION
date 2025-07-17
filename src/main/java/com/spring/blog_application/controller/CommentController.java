@@ -1,7 +1,9 @@
 package com.spring.blog_application.controller;
 
 import com.spring.blog_application.model.Comment;
+import com.spring.blog_application.model.Post;
 import com.spring.blog_application.service.CommentService;
+import com.spring.blog_application.service.PostService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,12 +20,13 @@ import static com.spring.blog_application.constants.BlogConstants.*;
 public class CommentController {
 
     private final CommentService commentService;
+    private final PostService postService;
 
-    public CommentController(CommentService commentService) {
+    public CommentController(CommentService commentService,PostService postService) {
         this.commentService = commentService;
+        this.postService = postService;
     }
 
-    @PreAuthorize("isAuthenticated()")
     @GetMapping("/edit")
     public String editCommentForm(@RequestParam("id") Long commentId, Model model) {
         Comment comment = commentService.findById(commentId);
@@ -41,7 +44,6 @@ public class CommentController {
         return VIEW_EDIT_COMMENT;
     }
 
-    @PreAuthorize("isAuthenticated()")
     @PostMapping("/update")
     public String updateComment(@RequestParam("id") Long commentId,
                                 @Valid @ModelAttribute("comment") Comment comment,
@@ -89,5 +91,15 @@ public class CommentController {
         commentService.deleteById(commentId);
 
         return REDIRECT_POST_DETAIL_PREFIX + comment.getPost().getPostId();
+    }
+
+    @PostMapping("/posts/{id}/comment")
+    public String addComment(@PathVariable Long id,
+                             @ModelAttribute("comment") Comment comment) {
+        Post post = postService.getPostById(id);
+        comment.setPost(post);
+        commentService.saveComment(comment);
+
+        return REDIRECT_POST_DETAIL_PREFIX + id;
     }
 }

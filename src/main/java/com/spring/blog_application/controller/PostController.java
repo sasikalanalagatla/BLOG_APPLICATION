@@ -39,7 +39,6 @@ public class PostController {
         this.userService = userService;
     }
 
-    @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
     @GetMapping("/posts/create")
     public String showCreatePostForm(Model model, Principal principal) {
         model.addAttribute("post", new Post());
@@ -52,42 +51,30 @@ public class PostController {
         return VIEW_CREATE_POST;
     }
 
-    @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
     @PostMapping("/posts/save")
     public String savePost(@ModelAttribute("post") Post post,
                            @RequestParam("tagInput") String tagInput,
                            @RequestParam(value = "authorId", required = false) Long authorId,
                            Principal principal) {
-        if (isAdmin(principal) && authorId != null) {
-            postService.savePostAsAdmin(post, authorId, tagInput);
-        } else {
-            postService.savePostWithTags(post, tagInput, principal.getName());
-        }
+        postService.savePostWithTags(post, tagInput, principal.getName());
 
         return REDIRECT_ALL_POSTS;
     }
 
-    @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
     @PostMapping("/posts/update")
     public String updatePost(@ModelAttribute("post") Post updatedPost,
-                             @RequestParam("tagInput") String tagInput,
-                             @RequestParam(value = "authorId", required = false) Long authorId,
-                             Principal principal) {
+                             @RequestParam("tagInput") String tagInput) {
+
         Post existingPost = postService.getPostById(updatedPost.getPostId());
 
         updatedPost.setPostPublishedAt(existingPost.getPostPublishedAt());
         updatedPost.setAuthor(existingPost.getAuthor());
 
-        if (isAdmin(principal)) {
-            postService.updatePostWithTagsAsAdmin(updatedPost, tagInput, authorId);
-        } else {
-            postService.updatePostWithTags(updatedPost, tagInput);
-        }
+        postService.updatePostWithTags(updatedPost, tagInput);
 
         return REDIRECT_ALL_POSTS;
     }
 
-    @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
     @GetMapping("/posts/edit/{id}")
     public String showEditPostForm(@PathVariable Long id, Model model, Principal principal) {
         Post post = postService.getPostById(id);
@@ -107,7 +94,6 @@ public class PostController {
         return VIEW_EDIT_POST;
     }
 
-    @PreAuthorize("hasRole('AUTHOR') or hasRole('ADMIN')")
     @GetMapping("/posts/delete/{id}")
     public String deletePost(@PathVariable Long id, Principal principal) {
         Post post = postService.getPostById(id);
@@ -141,16 +127,6 @@ public class PostController {
         }
 
         return VIEW_POST;
-    }
-
-    @PostMapping("/posts/{id}/comment")
-    public String addComment(@PathVariable Long id,
-                             @ModelAttribute("comment") Comment comment) {
-        Post post = postService.getPostById(id);
-        comment.setPost(post);
-        commentService.saveComment(comment);
-
-        return REDIRECT_POST_DETAIL_PREFIX + id;
     }
 
     @GetMapping("/")
